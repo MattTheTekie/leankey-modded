@@ -1,66 +1,66 @@
-![Logo of LeanKeyboard](img/leankeykeyboard_logo_small.png "Logo of LeanKeyboard") LeanKeyboard
-=========
+# LeanKey Compact
 
-[![MPLv2 License](http://img.shields.io/badge/license-MIT-blue.svg?style=flat-square)](./LICENSE)
+A small, Gboard-inspired keyboard for Android TV and Google TV. It's a fork of [LeanKeyboard](https://github.com/yuliskov/LeanKeyboard) by Yurii L.
 
-__LeanKeyboard: Keyboard for Android-based set-top boxes and TVs:__
+![LeanKey Compact with the Keychron theme](img/compact/hero.png)
 
- * <a href="https://play.google.com/store/apps/details?id=org.liskovsoft.androidtv.rukeyboard" target="_blank">Google Play page</a>
- * <a href="https://t.me/LeanKeyboard">Telegram group</a>
+## How this started
 
-### Features:
- * Designed for TV screens.
- * Any remote controller support.
- * Supports dozens of languages.
- * Doesn't depend on Google Services.
- * __No root required!__
+I have a Chromecast with Google TV hooked up to a projector, and I control it with one of those cheap G10 air remotes you can find everywhere online. It worked fine for everything except typing. On the stock keyboard, the OK button just didn't register: you move to a letter, press OK, and nothing happens. Searching for a movie in Stremio was basically impossible.
 
-__Tip: Switch to other language with language button or by long press on the space bar__
+It turns out the remote sends Enter instead of the normal select button, and the stock keyboard doesn't treat that as pressing a key. I looked at remapping apps, but they wanted the Play Store and a bunch of pairing steps, and I didn't feel like going down that road.
 
-__Tip: Do long press on the language button to choose between available languages__
+Then I found LeanKeyboard. It handles Enter properly, so my remote worked right away. Problem solved... except I didn't love the look. It's wide, takes up a big part of the screen and has a lot of buttons I never use. I liked the clean little Gboard panel a lot more.
 
-### Screenshots:
- * __[Open screenshots](#screens)__
+So I forked it and made it look and behave like Gboard, while keeping the part that made my remote work.
 
-### Install LeanKeyboard:
-__Easy installation in less than 10 minutes with only FireTV__
- * <a href="https://github.com/yuliskov/LeanKeyboard/wiki/How-to-Install-LeanKeyKeyboard-on-FireTV">Install LeanKeyKeyboard (only FireTV needed)</a>
+![Gboard next to LeanKey Compact](img/compact/compare.png)
 
-__Standard installation via ADB__
- * If you don't know how to sideload/install apps via ADB, read a tutorial (e.g. <a href="http://kodi.wiki/view/HOW-TO:Install_Kodi_on_Fire_TV" target="_blank">this one</a>)
- * <a href="https://github.com/yuliskov/LeanKeyboard/releases" target="_blank">Download latest LeanKeyKeyboard APK</a> and sideload/install with adb: 
- * *adb install -r LeanKeyboard.apk*
- * Enjoy :)
+## What's different from LeanKeyboard
 
-### Donation:
-If you want to support my developments you are welcome to buy me a cup of coffee :)
- <!-- * [QIWI (RU, Visa)](https://qiwi.com/n/GUESS025)   -->
- <!-- * [DonatePay (RU, **PayPal**, Visa)](https://new.donatepay.ru/@459197)   -->
- * [**Patreon**](https://www.patreon.com/yuliskov)  
- * **PayPal**: firsthash at gmail.com
- * **BTC**: 1JAT5VVWarVBkpVbNDn8UA8HXNdrukuBSx  
- * **LTC**: ltc1qgc24eq9jl9cq78qnd5jpqhemkajg9vudwyd8pw  
- * **ETH**: 0xe455E21a085ae195a097cd4F456051A9916A5064  
- * **ETC**: 0x209eCd33Fa61fA92167595eB3Aea92EE1905c815  
- * **XMR**: 48QsMjqfkeW54vkgKyRnjodtYxdmLk6HXfTWPSZoaFPEDpoHDwFUciGCe1QC9VAeGrgGw4PKNAksX9RW7myFqYJQDN5cHGT
- * **BNB**: bnb1amjr7fauftxxyhe4f95280vklctj243k9u55fq  
- * **DOGE**: DBnqJwJs2GJBxrCDsi5bXwSmjnz8uGdUpB  
- * **eUSDT**: 0xe455e21a085ae195a097cd4f456051a9916a5064
- 
-### Reviews / Articles:
- * [__XDA Discussion__](https://forum.xda-developers.com/fire-tv/general/guide-change-screen-keyboard-to-leankey-t3527675)
- 
-### Changelog:
- * [Check releases page for changelog ..](https://github.com/yuliskov/LeanKeyboard/releases)
+- A compact panel at the bottom of the screen instead of a full-width keyboard
+- Suggestions show up as chips, like Gboard. Apps that send their own suggestions (Stremio does) show those too
+- A simple 4-row layout for letters, and one for numbers and symbols
+- Arrow keys move to the key that's actually closest, with no weird jumps between rows
+- The Search/Done key sits in the grid and shows a magnifier in search fields
+- When you reopen a field that already has text, the cursor goes to the end
+- Six muted themes: Slate, Keychron, Nord, Crimson, Plum and Forest
 
-### Contributors:
- * __[aglt](https://github.com/aglt)__ (Icelandic lang)
- * __[rabin111](https://github.com/rabin111)__ (Thai lang)
+## Themes
 
-### Developer:
- * __[yuliskov](https://github.com/yuliskov)__ (design & coding)
+![All six themes](img/compact/themes.png)
 
-### Screens:
-![Screenshot of LeanKeyboard](img/leankeykeyboard_screenshot_01.png "Screenshot of LeanKeyboard")
-![Screenshot of LeanKeyboard](img/leankeykeyboard_screenshot_02.png "Screenshot of LeanKeyboard")
-![Screenshot of LeanKeyboard](img/leankeykeyboard_screenshot_03.png "Screenshot of LeanKeyboard")
+You can change the theme in the app under **Change Theme**.
+
+## Install
+
+1. Download the APK from [Releases](../../releases).
+2. Install it with adb (or any other sideloading method):
+   ```
+   adb install LeanKeyCompact_v6.1.35_compact_r.apk
+   ```
+3. Open **LeanKey Compact** on your TV and choose **Activate Keyboard**, or do it with adb:
+   ```
+   adb shell ime enable io.github.jisro.leankeycompact/com.liskovsoft.leankeyboard.ime.LeanbackImeService
+   adb shell ime set io.github.jisro.leankeycompact/com.liskovsoft.leankeyboard.ime.LeanbackImeService
+   ```
+
+It installs next to the regular LeanKeyboard, so you can keep both.
+
+## Good to know
+
+- Only the English (US) layout has the new look so far. Other languages still use the original LeanKeyboard layouts.
+- Voice input is hidden.
+- I've only tested it on a Chromecast with Google TV HD (Android 14), mostly in Stremio. It should work on other Android TV boxes, but I haven't tried any.
+
+## Building
+
+```
+./gradlew assembleCompactDebug
+```
+
+## Credits
+
+All the real work is from [LeanKeyboard](https://github.com/yuliskov/LeanKeyboard) by Yurii L. The original README is in [README_LeanKeyboard.md](README_LeanKeyboard.md). MIT licensed, see [LICENSE](LICENSE).
+
+This project isn't affiliated with Google or Keychron. Gboard is a trademark of Google LLC.

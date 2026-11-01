@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Names expected by ThemeManager for the extra Gboard-style palettes (real colours live in GbPalette) -->
+<resources>
+    <color name="keyboard_background_crimson">#00000000</color>
+    <color name="candidate_background_crimson">#00000000</color>
+    <color name="candidate_font_color_crimson">#fff1e7e9</color>
+    <color name="enter_key_font_color_crimson">#fff1e7e9</color>
+    <color name="key_text_default_crimson">#fff1e7e9</color>
+    <color name="keyboard_background_plum">#00000000</color>
+    <color name="candidate_background_plum">#00000000</color>
+    <color name="candidate_font_color_plum">#ffece7f2</color>
+    <color name="enter_key_font_color_plum">#ffece7f2</color>
+    <color name="key_text_default_plum">#ffece7f2</color>
+    <color name="keyboard_background_forest">#00000000</color>
+    <color name="candidate_background_forest">#00000000</color>
+    <color name="candidate_font_color_forest">#ffe6ede8</color>
+    <color name="enter_key_font_color_forest">#ffe6ede8</color>
+    <color name="key_text_default_forest">#ffe6ede8</color>
+    <color name="keyboard_background_keychron">#00000000</color>
+    <color name="candidate_background_keychron">#00000000</color>
+    <color name="candidate_font_color_keychron">#ffe9e9ea</color>
+    <color name="enter_key_font_color_keychron">#ffe9e9ea</color>
+    <color name="key_text_default_keychron">#ffe9e9ea</color>
+    <color name="keyboard_background_nord">#00000000</color>
+    <color name="candidate_background_nord">#00000000</color>
+    <color name="candidate_font_color_nord">#ffeceff4</color>
+    <color name="enter_key_font_color_nord">#ffeceff4</color>
+    <color name="key_text_default_nord">#ffeceff4</color>
+</resources>

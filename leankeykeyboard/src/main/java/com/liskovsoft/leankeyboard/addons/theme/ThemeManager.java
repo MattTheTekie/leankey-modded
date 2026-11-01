@@ -56,6 +56,21 @@ public class ThemeManager {
                 applyShiftDrawable(shiftLockOnResId);
             });
         }
+
+        applyGbPalette();
+    }
+
+    /** Gboard style: panel + suggestion strip colours from the selected palette */
+    private void applyGbPalette() {
+        GbPalette pal = GbPalette.get(mContext);
+        View panel = mRootView.findViewById(R.id.gb_panel);
+        if (panel != null) {
+            panel.setBackground(pal.panelDrawable(mContext));
+        }
+        View strip = mRootView.findViewById(R.id.suggestions_container);
+        if (strip != null) {
+            strip.setBackground(pal.stripDrawable(mContext));
+        }
     }
 
     public void updateSuggestionsTheme() {
@@ -106,6 +121,10 @@ public class ThemeManager {
     }
 
     private void applySuggestionsColors(int candidateFontColor) {
+        if (true) {
+            return; // Gboard style: chips use a state colour list (white chip + dark text when focused)
+        }
+
         LinearLayout suggestions = mRootView.findViewById(R.id.suggestions);
 
         if (suggestions != null) {

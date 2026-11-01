@@ -10,6 +10,7 @@ import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Paint.Align;
 import android.graphics.Rect;
+import android.graphics.RectF;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.inputmethodservice.Keyboard;
@@ -48,6 +49,19 @@ public class LeanbackKeyboardView extends FrameLayout {
     public static final int KEYCODE_VOICE = -7;
     public static final int KEYCODE_LANG_TOGGLE = -9;
     public static final int KEYCODE_CLIPBOARD = -10;
+    /** In-grid action key (Search/Done/Go), Gboard style. Same as the separate enter button. */
+    public static final int KEYCODE_ACTION = -11;
+    private boolean mActionIsSearch;
+
+    /** Gboard style: show a magnifier on the action key in search fields */
+    public void setActionIsSearch(boolean isSearch) {
+        if (mActionIsSearch != isSearch) {
+            mActionIsSearch = isSearch;
+            if (mKeys != null) {
+                invalidateAllKeys();
+            }
+        }
+    }
     public static final int NOT_A_KEY = -1;
     public static final int SHIFT_LOCKED = 2;
     public static final int SHIFT_OFF = 0;
@@ -188,8 +202,21 @@ public class LeanbackKeyboardView extends FrameLayout {
         Bitmap bitmap = Bitmap.createBitmap(key.width, key.height, Config.ARGB_8888);
         Canvas canvas = new Canvas(bitmap);
         Paint paint = mPaint;
-        paint.setColor(mKeyTextColor);
         canvas.drawARGB(0, 0, 0, 0);
+
+        // Gboard style: rounded tile behind every key (accent colour for the action key)
+        boolean isActionKey = key.codes[0] == KEYCODE_ACTION;
+        boolean isFocused = keyIndex == mFocusIndex;
+        float radius = getResources().getDimension(R.dimen.key_corner_radius);
+        com.liskovsoft.leankeyboard.addons.theme.GbPalette pal = com.liskovsoft.leankeyboard.addons.theme.GbPalette.get(getContext());
+        paint.setColor(isFocused ? pal.focusBg : (isActionKey ? pal.action : (key.codes[0] < 0 ? pal.mod : pal.key)));
+        canvas.drawRoundRect(new RectF(0, 0, key.width, key.height), radius, radius, paint);
+
+        if (isActionKey) {
+            key.icon = ContextCompat.getDrawable(getContext(), mActionIsSearch ? R.drawable.ic_ime_search : R.drawable.ic_ime_action);
+        }
+
+        paint.setColor(isFocused ? pal.focusFg : pal.text);
         if (key.icon != null) {
             if (key.codes[0] == NOT_A_KEY) {
                 switch (mShiftState) {
@@ -213,7 +240,11 @@ public class LeanbackKeyboardView extends FrameLayout {
             int iconWidth = key.width; // originally used key.icon.getIntrinsicWidth();
             int iconHeight = key.height; // originally used key.icon.getIntrinsicHeight();
 
-            if (key.width == key.height) { // square key proper fit
+            if (isActionKey) { // Gboard style: normal-sized icon centred on the wide action key
+                int newSize = Math.round(key.height * 0.6f);
+                iconWidth = newSize;
+                iconHeight = newSize;
+            } else if (key.width == key.height) { // square key proper fit
                 int newSize = Math.round(key.width * mSquareIconScaleFactor);
                 iconWidth = newSize;
                 iconHeight = newSize;
@@ -230,6 +261,14 @@ public class LeanbackKeyboardView extends FrameLayout {
             int dy = (key.height - padding.top - padding.bottom - iconHeight) / 2 + padding.top;
 
             canvas.translate((float) dx, (float) dy);
+            // Gboard style: dark icon on the white focused key (applied after shift/caps icon swap)
+            key.icon = key.icon.mutate();
+            if (isFocused) {
+                key.icon.setColorFilter(pal.focusFg, android.graphics.PorterDuff.Mode.SRC_IN);
+            } else {
+                key.icon.setColorFilter(pal.text, android.graphics.PorterDuff.Mode.SRC_IN);
+            }
+
             key.icon.setBounds(0, 0, iconWidth, iconHeight);
             key.icon.draw(canvas);
             canvas.translate((float) (-dx), (float) (-dy));
@@ -239,7 +278,7 @@ public class LeanbackKeyboardView extends FrameLayout {
                 paint.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
             } else {
                 paint.setTextSize((float) mKeyTextSize);
-                paint.setTypeface(Typeface.create("sans-serif-light", Typeface.NORMAL));
+                paint.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
             }
 
             canvas.drawText(
@@ -357,61 +396,29 @@ public class LeanbackKeyboardView extends FrameLayout {
      * @return index of the key
      */
     public int getNearestIndex(final float x, final float y) {
-        int result;
-        if (mKeys != null && mKeys.length != 0) {
-            float paddingLeft = (float) getPaddingLeft();
-            float paddingTop = (float) getPaddingTop();
-            float kbHeight = (float) (getMeasuredHeight() - getPaddingTop() - getPaddingBottom());
-            float kbWidth = (float) (getMeasuredWidth() - getPaddingLeft() - getPaddingRight());
-            final int rows = getRowCount();
-            final int cols = getColCount();
-            final int indexVert = (int) ((y - paddingTop) / kbHeight * (float) rows);
-            if (indexVert < 0) {
-                result = 0;
-            } else {
-                result = indexVert;
-                if (indexVert >= rows) {
-                    result = rows - 1;
-                }
-            }
-
-            final int indexHoriz = (int) ((x - paddingLeft) / kbWidth * (float) cols);
-            int indexFull;
-            if (indexHoriz < 0) {
-                indexFull = 0;
-            } else {
-                indexFull = indexHoriz;
-                if (indexHoriz >= cols) {
-                    indexFull = cols - 1;
-                }
-            }
-
-            indexFull += mColCount * result;
-            result = indexFull;
-            if (indexFull > ASCII_PERIOD) { // key goes beyond space
-                if (indexFull < (ASCII_PERIOD + ASCII_PERIOD_LEN)) {  // key stays within space boundary
-                    result = ASCII_PERIOD;
-                }
-            }
-
-            indexFull = result;
-            if (result >= (ASCII_PERIOD + ASCII_PERIOD_LEN)) { // is key position after space?
-                indexFull = result - ASCII_PERIOD_LEN + 1;
-            }
-
-            if (indexFull < 0) {
-                return 0;
-            }
-
-            result = indexFull;
-            if (indexFull >= mKeys.length) {
-                return mKeys.length - 1;
-            }
-        } else {
-            result = 0;
+        // Gboard style: geometric search, works for any layout (rows with different key counts/widths)
+        if (mKeys == null || mKeys.length == 0) {
+            return 0;
         }
 
-        return result;
+        float px = x - getPaddingLeft();
+        float py = y - getPaddingTop();
+        int best = 0;
+        float bestDist = Float.MAX_VALUE;
+
+        for (int i = 0; i < mKeys.length; i++) {
+            Key k = mKeys[i].key;
+            float dx = px < k.x ? k.x - px : (px > k.x + k.width ? px - (k.x + k.width) : 0);
+            float dy = py < k.y ? k.y - py : (py > k.y + k.height ? py - (k.y + k.height) : 0);
+            float dist = dx * dx + dy * dy * 4; // prefer staying on the same row
+
+            if (dist < bestDist) {
+                bestDist = dist;
+                best = i;
+            }
+        }
+
+        return best;
     }
 
     public int getRowCount() {
@@ -574,8 +581,18 @@ public class LeanbackKeyboardView extends FrameLayout {
                                      .start();
                 }
 
+                int oldFocusIndex = mFocusIndex;
                 mFocusIndex = indexFull;
                 mFocusClicked = clicked;
+
+                // Gboard style: redraw old and new focused keys (solid white focus)
+                if (oldFocusIndex != indexFull) {
+                    invalidateKey(oldFocusIndex);
+                    invalidateKey(indexFull);
+                    if (indexFull != -1) {
+                        mCurrentFocusView = mKeyImageViews[indexFull];
+                    }
+                }
                 if (-1 != indexFull && !mKeys[indexFull].isInMiniKb) {
                     dismissMiniKeyboard();
                 }

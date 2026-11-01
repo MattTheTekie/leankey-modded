@@ -2,11 +2,19 @@
 <resources>
     <color name="search_mic_levels_guideline">#ffcccccc</color>
     <color name="search_mic_background">#ffffffff</color>
-    <color name="keyboard_background">#ff384248</color>
-    <color name="key_text_default">#ffeeeeee</color>
+    <color name="keyboard_background">#00000000</color>
+    <color name="key_text_default">#ffe8eaed</color>
     <color name="ime_selector_focus_color">#66eeeeee</color>
     <color name="ime_selector_color">#26eeeeee</color>
-    <color name="candidate_background">#ff263238</color>
-    <color name="candidate_font_color">#ff30c6b4</color>
+    <color name="candidate_background">#00000000</color>
+    <color name="candidate_font_color">#ffe8eaed</color>
     <color name="enter_key_font_color">#ff30c6b4</color>
+    <color name="gb_panel_bg">#ff191d23</color>
+    <color name="gb_key_bg">#ff272d34</color>
+    <color name="gb_action_key_bg">#ff3d5170</color>
+    <color name="gb_action_key_fg">#ffe8eaed</color>
+    <color name="gb_chip_color">#ff292d35</color>
+    <color name="gb_focus_bg">#ffffffff</color>
+    <color name="gb_focus_fg">#ff202124</color>
+    <color name="gb_strip_bg">#ff1c2128</color>
 </resources>

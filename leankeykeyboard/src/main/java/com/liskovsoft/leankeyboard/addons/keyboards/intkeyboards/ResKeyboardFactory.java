@@ -120,6 +120,10 @@ public class ResKeyboardFactory implements KeyboardFactory {
     }
 
     private void localizeSpace(Key key, KeyboardInfo info) {
+        if (key.icon == null) {
+            return; // Gboard style: plain blank space bar without language label
+        }
+
         if (mCachedSpace.containsKey(info.getLangCode())) {
             key.icon = mCachedSpace.get(info.getLangCode());
             return;

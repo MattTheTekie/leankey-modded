@@ -49,7 +49,25 @@ public class LeanbackSuggestionsFactory {
         return mSuggestions;
     }
 
+    private CompletionInfo[] mCompletions;
+
+    /** Gboard style: find the app-provided completion for a chip, so it can be committed properly */
+    public CompletionInfo findCompletion(CharSequence text) {
+        if (mCompletions == null || text == null) {
+            return null;
+        }
+
+        for (CompletionInfo info : mCompletions) {
+            if (info != null && info.getText() != null && text.toString().contentEquals(info.getText())) {
+                return info;
+            }
+        }
+
+        return null;
+    }
+
     public void onDisplayCompletions(CompletionInfo[] infos) {
+        mCompletions = infos;
         createSuggestions();
         int len;
         if (infos == null) {

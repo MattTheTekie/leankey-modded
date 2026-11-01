@@ -304,6 +304,9 @@ public class LeanbackKeyboardController implements LeanbackKeyboardContainer.Voi
             case LeanbackKeyboardView.KEYCODE_DELETE:
                 mInputListener.onEntry(InputListener.ENTRY_TYPE_BACKSPACE, LeanbackKeyboardView.SHIFT_OFF, null);
                 return;
+            case LeanbackKeyboardView.KEYCODE_ACTION: // Gboard-style in-grid Search/Done key
+                mInputListener.onEntry(InputListener.ENTRY_TYPE_ACTION, 0, null);
+                return;
             case LeanbackKeyboardView.KEYCODE_RIGHT:
                 mInputListener.onEntry(InputListener.ENTRY_TYPE_RIGHT, LeanbackKeyboardView.SHIFT_OFF, null);
                 return;

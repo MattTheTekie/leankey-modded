@@ -128,6 +128,23 @@ public class LeanbackImeService extends KeyMapperImeService {
                 case InputListener.ENTRY_TYPE_SUGGESTION:
                 case InputListener.ENTRY_TYPE_VOICE:
                     clearSuggestionsDelayed();
+                    // Gboard style: let the app handle its own completion if it supports it
+                    if (type == InputListener.ENTRY_TYPE_SUGGESTION) {
+                        android.view.inputmethod.CompletionInfo completion = mSuggestionsFactory.findCompletion(text);
+                        if (completion != null) {
+                            String before = LeanbackUtils.getEditorText(connection);
+                            connection.commitCompletion(completion);
+                            String after = LeanbackUtils.getEditorText(connection);
+                            if (after != null && !after.equals(before)) {
+                                connection.setSelection(after.length(), after.length());
+                                mEnterSpaceBeforeCommitting = true;
+                                updateSuggestions = false;
+                                break;
+                            }
+                            // app ignored it (e.g. Stremio): fall through to replacing the text ourselves
+                        }
+                    }
+
                     if (!mSuggestionsFactory.shouldSuggestionsAmend()) {
                         connection.deleteSurroundingText(LeanbackUtils.getCharLengthBeforeCursor(connection), LeanbackUtils.getCharLengthAfterCursor(connection));
                     } else {
@@ -137,6 +154,11 @@ public class LeanbackImeService extends KeyMapperImeService {
                     }
 
                     connection.commitText(text, 1);
+                    // Gboard style: make sure the cursor ends up after the inserted suggestion
+                    String replaced = LeanbackUtils.getEditorText(connection);
+                    if (replaced != null) {
+                        connection.setSelection(replaced.length(), replaced.length());
+                    }
                     mEnterSpaceBeforeCommitting = true;
                 case InputListener.ENTRY_TYPE_ACTION:  // User presses Go, Send, Search etc
                     boolean result = sendDefaultEditorAction(true);
@@ -238,6 +260,11 @@ public class LeanbackImeService extends KeyMapperImeService {
         mInputView = mKeyboardController.getView();
         mInputView.requestFocus();
 
+        // Gboard style: no full-width IME window background, only the rounded panel is visible
+        if (getWindow() != null && getWindow().getWindow() != null) {
+            getWindow().getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
+        }
+
         return mInputView;
     }
 
@@ -250,6 +277,55 @@ public class LeanbackImeService extends KeyMapperImeService {
             mKeyboardController.updateSuggestions(this.mSuggestionsFactory.getSuggestions());
         }
 
+    }
+
+    private void clearImeFrameBackgrounds() {
+        View view = mInputView;
+
+        while (view != null) {
+            android.view.ViewParent parent = view.getParent();
+
+            if (!(parent instanceof View)) {
+                break;
+            }
+
+            view = (View) parent;
+            view.setBackgroundColor(android.graphics.Color.TRANSPARENT);
+        }
+
+        if (getWindow() != null && getWindow().getWindow() != null) {
+            getWindow().getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
+            getWindow().getWindow().setNavigationBarColor(android.graphics.Color.TRANSPARENT);
+        }
+    }
+
+    /**
+     * Gboard style: the keyboard floats over the app instead of shrinking it, so no full-width
+     * app background shows around the compact panel. Only the panel itself receives clicks.
+     */
+    @Override
+    public void onComputeInsets(InputMethodService.Insets outInsets) {
+        super.onComputeInsets(outInsets);
+
+        if (mInputView == null || getWindow() == null || getWindow().getWindow() == null) {
+            return;
+        }
+
+        View decor = getWindow().getWindow().getDecorView();
+        View panel = mInputView.findViewById(com.liskovsoft.leankeykeyboard.R.id.gb_panel);
+
+        if (decor == null || panel == null || panel.getWidth() == 0) {
+            return;
+        }
+
+        int[] loc = new int[2];
+        panel.getLocationInWindow(loc);
+        int height = decor.getHeight();
+
+        outInsets.contentTopInsets = height;
+        outInsets.visibleTopInsets = height;
+        outInsets.touchableInsets = InputMethodService.Insets.TOUCHABLE_INSETS_REGION;
+        outInsets.touchableRegion.set(loc[0], loc[1], loc[0] + panel.getWidth(), loc[1] + panel.getHeight());
     }
 
     @Override
@@ -375,6 +451,20 @@ public class LeanbackImeService extends KeyMapperImeService {
     @Override
     public void onStartInputView(EditorInfo info, boolean restarting) {
         super.onStartInputView(info, restarting);
+
+        // Gboard style: when reopening a field with text, continue typing at the end (not at position 0)
+        InputConnection startConnection = getCurrentInputConnection();
+        if (startConnection != null && info != null && info.initialSelStart == 0 && info.initialSelEnd == 0) {
+            String existing = LeanbackUtils.getEditorText(startConnection);
+            if (existing != null && !existing.isEmpty()) {
+                startConnection.setSelection(existing.length(), existing.length());
+            }
+        }
+
+        // Gboard style: clear the system IME frame backgrounds so only the rounded panel shows
+        if (mInputView != null) {
+            mInputView.post(this::clearImeFrameBackgrounds);
+        }
 
         mKeyboardController.onStartInputView();
         sendBroadcast(new Intent(IME_OPEN));

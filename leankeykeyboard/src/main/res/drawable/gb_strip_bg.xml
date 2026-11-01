@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Gboard-style suggestion strip: slightly lighter band at the top of the panel -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/gb_strip_bg" />
+    <corners android:topLeftRadius="14dp" android:topRightRadius="14dp" android:bottomLeftRadius="0dp" android:bottomRightRadius="0dp" />
+</shape>

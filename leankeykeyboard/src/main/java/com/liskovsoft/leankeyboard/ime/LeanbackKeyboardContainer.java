@@ -396,6 +396,11 @@ public class LeanbackKeyboardContainer {
             }
         }
 
+        // Gboard style: respect the "Enable suggestions" setting
+        if (!LeanKeyPreferences.instance(mContext).getSuggestionsEnabled()) {
+            mSuggestionsEnabled = false;
+        }
+
         // NOTE: bug fix: any field: first char in upper case
         //if (!mAutoEnterSpaceEnabled) {
         //    if ((info.inputType & InputType.TYPE_TEXT_FLAG_CAP_SENTENCES) != 0) {
@@ -430,6 +435,10 @@ public class LeanbackKeyboardContainer {
             if (info.privateImeOptions.contains(IME_PRIVATE_OPTIONS_VOICE_DISMISS)) {
                 mVoiceKeyDismissesEnabled = true;
             }
+        }
+
+        if (mMainKeyboardView != null) {
+            mMainKeyboardView.setActionIsSearch(LeanbackUtils.getImeAction(info) == EditorInfo.IME_ACTION_SEARCH);
         }
 
         mEnterKeyText = info.actionLabel;
@@ -497,6 +506,12 @@ public class LeanbackKeyboardContainer {
                     break;
                 case KeyFocus.TYPE_SUGGESTION:
                     dismissMiniKeyboard();
+            }
+
+            // Gboard style: keys and chips draw their own solid white focus; no floating outline selector
+            mKeySelector.setAlpha(0f);
+            for (int i = 0; i < mSuggestions.getChildCount(); i++) {
+                mSuggestions.getChildAt(i).setSelected(focus.type == KeyFocus.TYPE_SUGGESTION && i == focus.index);
             }
 
             if (prevView != null && prevView != mPrevView) {
@@ -641,7 +656,7 @@ public class LeanbackKeyboardContainer {
         } else if (newY < (float) keyboardTop && mEscapeNorthEnabled) {
             escapeNorth();
             return false;
-        } else if (newX > (float) actionLeft) {
+        } else if (mActionButtonView.isShown() && newX > (float) actionLeft) {
             offsetRect(mRect, mActionButtonView);
             configureFocus(focus, mRect, 0, KeyFocus.TYPE_ACTION);
             return true;
@@ -686,7 +701,7 @@ public class LeanbackKeyboardContainer {
                 if (dir == DIRECTION_RIGHT || dir == DIRECTION_LEFT) {
                     Rect actionRect = new Rect();
                     offsetRect(actionRect, mActionButtonView);
-                    boolean onSameRow = Math.abs(oldFocus.rect.top - actionRect.top) < 20;
+                    boolean onSameRow = mActionButtonView.isShown() && Math.abs(oldFocus.rect.top - actionRect.top) < 20;
 
                     if (onSameRow && !LeanbackUtils.isSubmitButton(oldFocus)) {
                         // move focus to submit button
@@ -751,7 +766,7 @@ public class LeanbackKeyboardContainer {
                         centerX = (float) startFocus.rect.left - centerDelta;
                     }
                 } else if ((direction & DIRECTION_RIGHT) != 0) {
-                    if ((key.edgeFlags & Keyboard.EDGE_RIGHT) != 0) {
+                    if ((key.edgeFlags & Keyboard.EDGE_RIGHT) != 0 && mActionButtonView.isShown()) {
                         offsetRect(mRect, mActionButtonView);
                         centerX = (float) mRect.centerX();
                     } else {
@@ -1197,7 +1212,18 @@ public class LeanbackKeyboardContainer {
     }
 
     public void updateSuggestions(ArrayList<String> suggestions) {
-        addUserInputToSuggestions(suggestions);
+        // Gboard style: don't show the typed text as a chip (it also overwrote the first real suggestion)
+        if (!suggestions.isEmpty() && suggestions.get(0) == null) {
+            suggestions.remove(0);
+        }
+
+        // Gboard style: no empty chips
+        for (int i = suggestions.size() - 1; i >= 0; i--) {
+            String s = suggestions.get(i);
+            if (s == null || s.trim().isEmpty()) {
+                suggestions.remove(i);
+            }
+        }
 
         int oldCount = mSuggestions.getChildCount();
         int newCount = suggestions.size();
@@ -1214,6 +1240,10 @@ public class LeanbackKeyboardContainer {
         for (oldCount = 0; oldCount < newCount; ++oldCount) {
             Button suggestion = mSuggestions.getChildAt(oldCount).findViewById(R.id.text);
             suggestion.setText(suggestions.get(oldCount));
+            // Gboard style: chip colours from the selected palette
+            com.liskovsoft.leankeyboard.addons.theme.GbPalette pal = com.liskovsoft.leankeyboard.addons.theme.GbPalette.get(mContext);
+            mSuggestions.getChildAt(oldCount).setBackground(pal.chipDrawable(mContext));
+            suggestion.setTextColor(pal.chipTextColors());
             suggestion.setContentDescription(suggestions.get(oldCount));
         }
 
