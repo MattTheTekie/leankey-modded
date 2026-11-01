@@ -49,6 +49,7 @@ It installs next to the regular LeanKeyboard, so you can keep both.
 
 ## Good to know
 
+- I'm a product designer, not an engineer. I designed how it should look and behave, and built it together with [Claude Code](https://claude.com/claude-code), which wrote most of the code. It works well on my setup, but I can't promise the code is up to the standards of a seasoned Android developer. Issues and pull requests are very welcome.
 - Only the English (US) layout has the new look so far. Other languages still use the original LeanKeyboard layouts.
 - Voice input is hidden.
 - I've only tested it on a Chromecast with Google TV HD (Android 14), mostly in Stremio. It should work on other Android TV boxes, but I haven't tried any.
