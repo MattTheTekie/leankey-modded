@@ -77,6 +77,30 @@ final class FutoDictionary {
         }
     }
 
+    String correction(String input) {
+        if (!loaded || input == null) return null;
+        String word = input.toLowerCase(Locale.US).replaceAll("[^a-z']", "");
+        if (word.length() < 3 || words.containsKey(word)) return null;
+        int maxDistance = word.length() >= 8 ? 2 : 1;
+        String best = null;
+        int bestFrequency = -1;
+        int secondFrequency = -1;
+        for (Map.Entry<String, Integer> entry : words.entrySet()) {
+            String candidate = entry.getKey();
+            if (Math.abs(candidate.length() - word.length()) > maxDistance) continue;
+            if (distanceAtMost(word, candidate, maxDistance) > maxDistance) continue;
+            int frequency = entry.getValue();
+            if (frequency > bestFrequency) {
+                secondFrequency = bestFrequency;
+                bestFrequency = frequency;
+                best = candidate;
+            } else if (frequency > secondFrequency) {
+                secondFrequency = frequency;
+            }
+        }
+        return bestFrequency >= 180 && bestFrequency - secondFrequency >= 12 ? best : null;
+    }
+
     List<String> suggest(String input, int limit) {
         ArrayList<String> result = new ArrayList<>();
         NavigableMap<String, Integer> dictionary = words;
