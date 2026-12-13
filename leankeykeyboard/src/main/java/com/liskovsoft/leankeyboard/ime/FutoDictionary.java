@@ -16,7 +16,6 @@ import java.util.NavigableMap;
 import java.util.TreeMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.zip.GZIPInputStream;
 
 /**
  * Small read-only reader for FUTO's published combined-format wordlist.
@@ -26,7 +25,7 @@ import java.util.zip.GZIPInputStream;
  */
 final class FutoDictionary {
     private static final String TAG = "FutoDictionary";
-    private static final String ASSET = "dictionaries/en_US_wordlist.combined.gz";
+    private static final String ASSET = "dictionaries/en_50k.txt";
     private final Context context;
     private final ExecutorService loader = Executors.newSingleThreadExecutor();
     private volatile NavigableMap<String, Integer> words = new TreeMap<>();
@@ -46,27 +45,22 @@ final class FutoDictionary {
     private void load() {
         TreeMap<String, Integer> parsed = new TreeMap<>();
         try (BufferedReader reader = new BufferedReader(new InputStreamReader(
-                new GZIPInputStream(context.getAssets().open(ASSET)), "UTF-8"))) {
+                context.getAssets().open(ASSET), "UTF-8"))) {
             String line;
             while ((line = reader.readLine()) != null) {
                 line = line.trim();
-                if (!line.startsWith("word=")) continue;
-                String[] fields = line.split(",");
-                String word = null;
-                int frequency = 0;
-                boolean excluded = false;
-                for (String field : fields) {
-                    if (field.startsWith("word=")) {
-                        word = field.substring(5).toLowerCase(Locale.US);
-                    } else if (field.startsWith("f=")) {
-                        try { frequency = Integer.parseInt(field.substring(2)); }
-                        catch (NumberFormatException ignored) { frequency = 0; }
-                    } else if (field.equals("not_a_word=true") || field.equals("f=0")) {
-                        excluded = true;
-                    }
+                if (line.isEmpty()) continue;
+                // FrequencyWords plain-text format: one "word count" pair per line.
+                String[] fields = line.split("\\s+");
+                if (fields.length < 2) continue;
+                String word = fields[0].toLowerCase(Locale.US);
+                int frequency;
+                try {
+                    frequency = Integer.parseInt(fields[1]);
+                } catch (NumberFormatException ignored) {
+                    continue;
                 }
-                if (!excluded && word != null && word.length() > 1
-                        && word.matches("[a-z']+") && frequency > 0) {
+                if (word.length() > 1 && word.matches("[a-z']+") && frequency > 0) {
                     parsed.put(word, frequency);
                 }
             }
