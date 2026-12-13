@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- NOTE: this is root english keyboard. Gboard-style compact layout: 4 rows x 10 columns. -->
+<!-- Four-row compact layout. Voice is on the right side of row two; long-press it for comma. -->
 <Keyboard android:keyWidth="@dimen/key_width" android:keyHeight="@dimen/key_height" android:horizontalGap="@dimen/keyboard_horizontal_gap" android:verticalGap="@dimen/keyboard_vertical_gap"
   xmlns:android="http://schemas.android.com/apk/res/android">
     <Row android:rowEdgeFlags="top">
@@ -15,27 +15,27 @@
         <Key android:codes="112" android:popupKeyboard="@xml/shift_p" android:keyEdgeFlags="right" android:keyLabel="p" />
     </Row>
     <Row>
-        <Key android:codes="97"  android:popupKeyboard="@xml/accent_a" android:keyEdgeFlags="left" android:keyLabel="a" />
+        <Key android:codes="97" android:popupKeyboard="@xml/accent_a" android:keyEdgeFlags="left" android:keyLabel="a" />
         <Key android:codes="115" android:popupKeyboard="@xml/accent_s" android:keyLabel="s" />
         <Key android:codes="100" android:popupKeyboard="@xml/accent_d" android:keyLabel="d" />
-        <Key android:codes="102" android:popupKeyboard="@xml/shift_f"  android:keyLabel="f" />
+        <Key android:codes="102" android:popupKeyboard="@xml/shift_f" android:keyLabel="f" />
         <Key android:codes="103" android:popupKeyboard="@xml/accent_g" android:keyLabel="g" />
-        <Key android:codes="104" android:popupKeyboard="@xml/shift_h"  android:keyLabel="h" />
-        <Key android:codes="106" android:popupKeyboard="@xml/shift_j"  android:keyLabel="j" />
+        <Key android:codes="104" android:popupKeyboard="@xml/shift_h" android:keyLabel="h" />
+        <Key android:codes="106" android:popupKeyboard="@xml/shift_j" android:keyLabel="j" />
         <Key android:codes="107" android:popupKeyboard="@xml/accent_k" android:keyLabel="k" />
         <Key android:codes="108" android:popupKeyboard="@xml/accent_l" android:keyLabel="l" />
-        <Key android:codes="44"  android:keyEdgeFlags="right" android:keyLabel="," />
+        <Key android:codes="-7" android:popupKeyboard="@xml/voice_comma" android:keyEdgeFlags="right" android:keyLabel="@string/keyboardview_keycode_voice" android:keyIcon="@drawable/ic_ime_voice" />
     </Row>
     <Row>
         <Key android:codes="-1" android:keyEdgeFlags="left" android:keyLabel="@string/keyboardview_keycode_shift" android:keyIcon="@drawable/ic_ime_shift_off" />
         <Key android:codes="122" android:popupKeyboard="@xml/accent_z" android:keyLabel="z" />
         <Key android:codes="120" android:popupKeyboard="@xml/shift_x" android:keyLabel="x" />
-        <Key android:codes="99"  android:popupKeyboard="@xml/accent_c" android:keyLabel="c" />
+        <Key android:codes="99" android:popupKeyboard="@xml/accent_c" android:keyLabel="c" />
         <Key android:codes="118" android:popupKeyboard="@xml/shift_v" android:keyLabel="v" />
-        <Key android:codes="98"  android:popupKeyboard="@xml/shift_b" android:keyLabel="b" />
+        <Key android:codes="98" android:popupKeyboard="@xml/shift_b" android:keyLabel="b" />
         <Key android:codes="110" android:popupKeyboard="@xml/accent_n" android:keyLabel="n" />
         <Key android:codes="109" android:popupKeyboard="@xml/shift_m" android:keyLabel="m" />
-        <Key android:codes="46"  android:keyLabel="." />
+        <Key android:codes="46" android:keyLabel="." />
         <Key android:codes="-5" android:keyEdgeFlags="right" android:keyLabel="@string/keyboardview_keycode_delete" android:keyIcon="@drawable/ic_ime_delete" />
     </Row>
     <Row android:rowEdgeFlags="bottom">
