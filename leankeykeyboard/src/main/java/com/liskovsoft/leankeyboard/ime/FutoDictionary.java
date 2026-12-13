@@ -2,6 +2,8 @@ package com.liskovsoft.leankeyboard.ime;
 
 import android.content.Context;
 import android.util.Log;
+import android.os.Handler;
+import android.os.Looper;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
@@ -29,9 +31,11 @@ final class FutoDictionary {
     private final ExecutorService loader = Executors.newSingleThreadExecutor();
     private volatile NavigableMap<String, Integer> words = new TreeMap<>();
     private volatile boolean loaded;
+    private final Runnable onLoaded;
 
-    FutoDictionary(Context context) {
+    FutoDictionary(Context context, Runnable onLoaded) {
         this.context = context.getApplicationContext();
+        this.onLoaded = onLoaded;
         loader.execute(this::load);
     }
 
@@ -69,6 +73,7 @@ final class FutoDictionary {
             words = parsed;
             loaded = true;
             Log.i(TAG, "Loaded " + parsed.size() + " FUTO English words");
+            if (onLoaded != null) new Handler(Looper.getMainLooper()).post(onLoaded);
         } catch (Exception e) {
             Log.w(TAG, "FUTO wordlist unavailable; dictionary suggestions disabled", e);
             loaded = false;
