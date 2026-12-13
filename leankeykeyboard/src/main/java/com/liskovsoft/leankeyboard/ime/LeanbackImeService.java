@@ -250,6 +250,8 @@ public class LeanbackImeService extends KeyMapperImeService {
             }
 
             if (mKeyboardController.areSuggestionsEnabled() && updateSuggestions) {
+                CharSequence beforeCursor = connection.getTextBeforeCursor(64, 0);
+                mSuggestionsFactory.updateTypedWord(beforeCursor);
                 mKeyboardController.updateSuggestions(mSuggestionsFactory.getSuggestions());
             }
         }
