@@ -65,3 +65,8 @@ It installs next to the regular LeanKeyboard, so you can keep both.
 All the real work is from [LeanKeyboard](https://github.com/yuliskov/LeanKeyboard) by Yurii L. The original README is in [README_LeanKeyboard.md](README_LeanKeyboard.md). MIT licensed, see [LICENSE](LICENSE).
 
 This project isn't affiliated with Google or Keychron. Gboard is a trademark of Google LLC.
+
+
+## Offline English suggestions
+
+The Compact release workflow downloads the official FUTO US English combined wordlist from the FUTO Android Keyboard repository and packages it in the APK. LeanKey reads the compressed wordlist locally to provide prefix suggestions and close-spelling correction candidates; after installation, word lookup works without a network connection. The dictionary data is fetched at build time and is not committed to this repository. FUTO's Source First License applies to the upstream material; see `LICENSE-FUTO.md` and the upstream project before redistributing builds, especially for commercial use.
