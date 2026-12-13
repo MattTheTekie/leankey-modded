@@ -104,7 +104,15 @@ public final class LeanKeyPreferences {
         return mPrefs.getBoolean(SUGGESTIONS_ENABLED, true);
     }
 
-    public boolean getVoiceInputEnabled() {\n        return mPrefs.getBoolean(VOICE_INPUT_ENABLED, true);\n    }\n\n    public void setVoiceInputEnabled(boolean enabled) {\n        mPrefs.edit().putBoolean(VOICE_INPUT_ENABLED, enabled).apply();\n    }\n\n    public void setCyclicNavigationEnabled(boolean enabled) {
+    public boolean getVoiceInputEnabled() {
+        return mPrefs.getBoolean(VOICE_INPUT_ENABLED, true);
+    }
+
+    public void setVoiceInputEnabled(boolean enabled) {
+        mPrefs.edit().putBoolean(VOICE_INPUT_ENABLED, enabled).apply();
+    }
+
+    public void setCyclicNavigationEnabled(boolean enabled) {
         mPrefs.edit()
                 .putBoolean(CYCLIC_NAVIGATION_ENABLED, enabled)
                 .apply();
