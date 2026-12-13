@@ -173,6 +173,10 @@ public class LeanbackImeService extends KeyMapperImeService {
                         connection.setSelection(replaced.length(), replaced.length());
                     }
                     mEnterSpaceBeforeCommitting = true;
+                    if (type == InputListener.ENTRY_TYPE_SUGGESTION) {
+                        updateSuggestions = false;
+                        break;
+                    }
                 case InputListener.ENTRY_TYPE_ACTION:  // User presses Go, Send, Search etc
                     boolean result = sendDefaultEditorAction(true);
 
