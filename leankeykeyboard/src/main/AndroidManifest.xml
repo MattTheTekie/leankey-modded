@@ -36,6 +36,7 @@
             android:name="tv.reference_plus_preload_category"
             android:value="oem_1p_app" />
 
+        <activity android:name="com.liskovsoft.leankeyboard.activity.KeyboardTestActivity" android:exported="false" />
         <activity
             android:name="com.liskovsoft.leankeyboard.activity.settings.KbSettingsActivity2"
             android:launchMode="singleTop"
