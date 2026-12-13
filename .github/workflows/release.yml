@@ -1,11 +1,17 @@
 name: Build and publish APK
 
 on:
-  release:
-    types: [published]
+  # Only version-tag pushes publish releases. Normal branch pushes and PRs do nothing.
+  push:
+    tags:
+      - 'v*'
 
 permissions:
   contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -27,8 +33,11 @@ jobs:
       - name: Build compact release
         run: ./gradlew --no-daemon assembleCompactRelease
 
-      - name: Upload APK to GitHub Release
+      - name: Create GitHub Release and upload APK
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ github.ref_name }}
+          name: LeanKey Compact ${{ github.ref_name }}
+          generate_release_notes: true
           files: leankeykeyboard/build/outputs/apk/compact/release/*.apk
           fail_on_unmatched_files: true
