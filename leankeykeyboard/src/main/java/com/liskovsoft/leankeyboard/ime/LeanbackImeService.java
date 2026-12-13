@@ -92,7 +92,6 @@ public class LeanbackImeService extends KeyMapperImeService {
             boolean updateSuggestions;
             switch (type) {
                 case InputListener.ENTRY_TYPE_STRING:
-                    clearSuggestionsDelayed();
                     if (" ".contentEquals(text)) {
                         String correction = mSuggestionsFactory.getAutoCorrection();
                         String currentWord = mSuggestionsFactory.getCurrentWord();
@@ -116,14 +115,12 @@ public class LeanbackImeService extends KeyMapperImeService {
                     }
                     break;
                 case InputListener.ENTRY_TYPE_BACKSPACE:
-                    clearSuggestionsDelayed();
                     connection.deleteSurroundingText(1, 0);
                     mEnterSpaceBeforeCommitting = false;
                     updateSuggestions = true;
                     break;
                 case InputListener.ENTRY_TYPE_SUGGESTION:
                 case InputListener.ENTRY_TYPE_VOICE:
-                    clearSuggestionsDelayed();
                     // Gboard style: let the app handle its own completion if it supports it
                     if (type == InputListener.ENTRY_TYPE_SUGGESTION) {
                         android.view.inputmethod.CompletionInfo completion = mSuggestionsFactory.findCompletion(text);
