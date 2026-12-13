@@ -39,8 +39,8 @@ jobs:
             --output leankeykeyboard/src/compact/assets/dictionaries/en_US_wordlist.combined.gz
           gzip -t leankeykeyboard/src/compact/assets/dictionaries/en_US_wordlist.combined.gz
 
-      - name: Build compact release
-        run: ./gradlew --no-daemon assembleCompactRelease
+      - name: Build compact debug and release APKs
+        run: ./gradlew --no-daemon assembleCompactDebug assembleCompactRelease
 
       - name: Create GitHub Release and upload APK
         uses: softprops/action-gh-release@v2
@@ -49,5 +49,7 @@ jobs:
           name: LeanKey Compact build ${{ github.run_number }}
           target_commitish: ${{ github.sha }}
           generate_release_notes: true
-          files: leankeykeyboard/build/outputs/apk/compact/release/*.apk
+          files: |
+            leankeykeyboard/build/outputs/apk/compact/release/*.apk
+            leankeykeyboard/build/outputs/apk/compact/debug/*.apk
           fail_on_unmatched_files: true
