@@ -7,7 +7,6 @@ import android.inputmethodservice.InputMethodService;
 import android.os.Build.VERSION;
 import android.os.Handler;
 import android.os.Message;
-import android.util.DisplayMetrics;
 import android.util.Log;
 import android.view.InputDevice;
 import android.view.KeyEvent;
@@ -63,21 +62,10 @@ public class LeanbackImeService extends KeyMapperImeService {
     @Override
     public void onCreate() {
         super.onCreate();
-        setupDensity();
 
         Log.d(TAG, "onCreate");
 
         initSettings();
-    }
-
-    private void setupDensity() {
-        if (LeanKeyPreferences.instance(this).getEnlargeKeyboard()) {
-            DisplayMetrics metrics = LeanbackUtils.createMetricsFrom(this, 1.3f);
-
-            if (metrics != null) {
-                getResources().getDisplayMetrics().setTo(metrics);
-            }
-        }
     }
 
     private void initSettings() {
