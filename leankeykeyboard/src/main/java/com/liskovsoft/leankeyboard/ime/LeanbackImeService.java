@@ -393,12 +393,23 @@ public class LeanbackImeService extends KeyMapperImeService {
         requestHideSelf(InputMethodService.BACK_DISPOSITION_DEFAULT);
     }
 
+    private void refreshFutoSuggestions() {
+        if (mSuggestionsFactory == null || mKeyboardController == null
+                || !isInputViewShown() || !mKeyboardController.areSuggestionsEnabled()) {
+            return;
+        }
+        InputConnection connection = getCurrentInputConnection();
+        if (connection == null) return;
+        mSuggestionsFactory.updateTypedWord(connection.getTextBeforeCursor(64, 0));
+        mKeyboardController.updateSuggestions(mSuggestionsFactory.getSuggestions());
+    }
+
     @Override
     public void onInitializeInterface() {
         mKeyboardController = new LeanbackKeyboardController(this, mInputListener);
         mKeyboardController.setHideWhenPhysicalKeyboardUsed(!mForceShowKbd);
         mEnterSpaceBeforeCommitting = false;
-        mSuggestionsFactory = new LeanbackSuggestionsFactory(this, MAX_SUGGESTIONS);
+        mSuggestionsFactory = new LeanbackSuggestionsFactory(this, MAX_SUGGESTIONS, this::refreshFutoSuggestions);
     }
 
     @Override
