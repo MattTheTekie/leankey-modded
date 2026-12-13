@@ -6,94 +6,94 @@ import android.text.TextUtils;
 import android.util.Log;
 import android.view.inputmethod.CompletionInfo;
 import android.view.inputmethod.EditorInfo;
-import com.liskovsoft.leankeykeyboard.R;
-
 import java.util.ArrayList;
+import java.util.List;
 
 public class LeanbackSuggestionsFactory {
     private static final String TAG = "LbSuggestionsFactory";
-    private static final boolean DEBUG = Log.isLoggable(TAG, Log.DEBUG); // Use short text tag to fix "Log tag exceeds limit of 23 characters"
+    private static final boolean DEBUG = Log.isLoggable(TAG, Log.DEBUG);
     private static final int MODE_AUTO_COMPLETE = 2;
     private static final int MODE_DEFAULT = 0;
     private static final int MODE_DOMAIN = 1;
-    private InputMethodService mContext;
-    private int mMode;
-    private int mNumSuggestions;
+    private final InputMethodService mContext;
+    private final int mNumSuggestions;
     private final ArrayList<String> mSuggestions = new ArrayList<>();
+    private final FutoDictionary mFutoDictionary;
+    private int mMode;
+    private CompletionInfo[] mCompletions;
 
     public LeanbackSuggestionsFactory(InputMethodService context, int numSuggestions) {
         mContext = context;
         mNumSuggestions = numSuggestions;
+        mFutoDictionary = new FutoDictionary(context);
+        clearSuggestions();
     }
 
     public void clearSuggestions() {
         mSuggestions.clear();
-        mSuggestions.add(null); // make room for user input, see LeanbackKeyboardContainer.addUserInputToSuggestions
+        mSuggestions.add(null);
     }
 
     public void createSuggestions() {
         clearSuggestions();
         if (mMode == MODE_DOMAIN) {
-            String[] domains = mContext.getResources().getStringArray(R.array.common_domains);
-            int totalDomains = domains.length;
-
-            for (int i = 0; i < totalDomains; ++i) {
-                String domain = domains[i];
-                mSuggestions.add(domain);
-            }
+            String[] domains = mContext.getResources().getStringArray(com.liskovsoft.leankeykeyboard.R.array.common_domains);
+            for (String domain : domains) mSuggestions.add(domain);
         }
-
     }
 
     public ArrayList<String> getSuggestions() {
         return mSuggestions;
     }
 
-    private CompletionInfo[] mCompletions;
-
-    /** Gboard style: find the app-provided completion for a chip, so it can be committed properly */
     public CompletionInfo findCompletion(CharSequence text) {
-        if (mCompletions == null || text == null) {
-            return null;
-        }
-
+        if (mCompletions == null || text == null) return null;
         for (CompletionInfo info : mCompletions) {
             if (info != null && info.getText() != null && text.toString().contentEquals(info.getText())) {
                 return info;
             }
         }
-
         return null;
     }
 
     public void onDisplayCompletions(CompletionInfo[] infos) {
         mCompletions = infos;
         createSuggestions();
-        int len;
-        if (infos == null) {
-            len = 0;
-        } else {
-            len = infos.length;
-        }
-
-        for (int i = 0; i < len && mSuggestions.size() < mNumSuggestions && !TextUtils.isEmpty(infos[i].getText()); ++i) {
+        int len = infos == null ? 0 : infos.length;
+        for (int i = 0; i < len && mSuggestions.size() < mNumSuggestions
+                && !TextUtils.isEmpty(infos[i].getText()); ++i) {
             mSuggestions.add(i, infos[i].getText().toString());
         }
-
         if (DEBUG) {
-            for (len = 0; len < mSuggestions.size(); ++len) {
-                Log.d(TAG, "completion " + len + ": " + mSuggestions.get(len));
-            }
+            for (int i = 0; i < mSuggestions.size(); ++i) Log.d(TAG, "completion " + i + ": " + mSuggestions.get(i));
         }
+    }
 
+    /** Updates the suggestion row from the text immediately before the cursor. */
+    public void updateTypedWord(CharSequence beforeCursor) {
+        if (mMode != MODE_DEFAULT || mCompletions != null) return;
+        clearSuggestions();
+        if (TextUtils.isEmpty(beforeCursor)) return;
+        String text = beforeCursor.toString();
+        int start = text.length();
+        while (start > 0) {
+            char c = text.charAt(start - 1);
+            if (!Character.isLetter(c) && c != '\'') break;
+            start--;
+        }
+        if (start == text.length()) return;
+        String word = text.substring(start);
+        if (word.length() < 2) return;
+        List<String> suggestions = mFutoDictionary.suggest(word, mNumSuggestions - 1);
+        mSuggestions.addAll(suggestions);
     }
 
     public void onStartInput(EditorInfo info) {
+        mCompletions = null;
         mMode = MODE_DEFAULT;
         if ((info.inputType & InputType.TYPE_TEXT_FLAG_AUTO_COMPLETE) != 0) {
             mMode = MODE_AUTO_COMPLETE;
         }
-
         switch (LeanbackUtils.getInputTypeClass(info)) {
             case InputType.TYPE_CLASS_TEXT:
                 switch (LeanbackUtils.getInputTypeVariation(info)) {
