@@ -34,10 +34,10 @@ You can change the theme in the app under **Change Theme**.
 
 ## Install
 
-1. Download the APK from [Releases](../../releases).
+1. Download the single signed APK from [Releases](../../releases).
 2. Install it with adb (or any other sideloading method):
    ```
-   adb install LeanKeyCompact_v6.1.35_compact_r.apk
+   adb install LeanKeyCompact_v6.1.35_compact_d.apk
    ```
 3. Open **LeanKey Compact** on your TV and choose **Activate Keyboard**, or do it with adb:
    ```
@@ -70,3 +70,8 @@ This project isn't affiliated with Google or Keychron. Gboard is a trademark of 
 ## Offline English suggestions
 
 The Compact release workflow downloads the official FUTO US English combined wordlist from the FUTO Android Keyboard repository and packages it in the APK. LeanKey reads the compressed wordlist locally to provide prefix suggestions and close-spelling correction candidates; after installation, word lookup works without a network connection. The dictionary data is fetched at build time and is not committed to this repository. FUTO's Source First License applies to the upstream material; see `LICENSE-FUTO.md` and the upstream project before redistributing builds, especially for commercial use.
+
+
+### APK signing and updates
+
+The release workflow publishes exactly one APK, built with a persistent project signing key so updates from later releases retain the same Android signing certificate. This repository contains that signing key because the workflow is configured to work without GitHub Actions secrets. **Anyone with access to this public repository can extract the key and sign an app pretending to be this project.** Do not use this signing identity for sensitive/private distribution. The first install using this new signing identity may require uninstalling an older build signed with the previous temporary key; after that, subsequent releases can install as updates.
