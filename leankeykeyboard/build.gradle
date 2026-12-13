@@ -108,6 +108,31 @@ android {
     }
 }
 
+
+android.sourceSets {
+    compact {
+        assets.srcDir("$buildDir/generated/compactDictionary/assets")
+    }
+}
+
+def compactDictionaryFile = file("$buildDir/generated/compactDictionary/assets/dictionaries/en_50k.txt")
+def downloadCompactDictionary = tasks.register("downloadCompactDictionary") {
+    outputs.file(compactDictionaryFile)
+    doLast {
+        compactDictionaryFile.parentFile.mkdirs()
+        new URL("https://raw.githubusercontent.com/hermitdave/FrequencyWords/master/content/2018/en/en_50k.txt").withInputStream { input ->
+            compactDictionaryFile.withOutputStream { output -> output << input }
+        }
+        if (!compactDictionaryFile.exists() || compactDictionaryFile.length() == 0) {
+            throw new GradleException("English suggestion dictionary download failed")
+        }
+    }
+}
+
+tasks.matching { it.name == "mergeCompactDebugAssets" }.configureEach {
+    dependsOn(downloadCompactDictionary)
+}
+
 dependencies {
     implementation fileTree(dir: 'libs', include: ['*.jar'])
     androidTestImplementation(project.properties.espressoCoreVersion, {
