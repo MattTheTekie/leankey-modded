@@ -81,7 +81,7 @@ public class LeanbackSuggestionsFactory {
     /** Updates the suggestion row from the text immediately before the cursor. */
     public void updateTypedWord(CharSequence beforeCursor) {
         mCurrentWord = "";
-        if (mMode != MODE_DEFAULT || mCompletions != null) return;
+        if (mMode == MODE_DOMAIN || mCompletions != null) return;
         clearSuggestions();
         if (TextUtils.isEmpty(beforeCursor)) return;
         String text = beforeCursor.toString();
