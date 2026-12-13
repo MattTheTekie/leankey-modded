@@ -16,6 +16,7 @@ public final class LeanKeyPreferences {
     public static final String THEME_DARK2 = "Dark2";
     public static final String THEME_DARK3 = "Dark3";
     private static final String SUGGESTIONS_ENABLED = "suggestionsEnabled";
+    private static final String VOICE_INPUT_ENABLED = "voiceInputEnabled";
     private static final String CYCLIC_NAVIGATION_ENABLED = "cyclicNavigationEnabled";
     private static final String AUTODETECT_LAYOUT = "autodetectLayout";
     private static LeanKeyPreferences sInstance;
@@ -103,7 +104,7 @@ public final class LeanKeyPreferences {
         return mPrefs.getBoolean(SUGGESTIONS_ENABLED, true);
     }
 
-    public void setCyclicNavigationEnabled(boolean enabled) {
+    public boolean getVoiceInputEnabled() {\n        return mPrefs.getBoolean(VOICE_INPUT_ENABLED, true);\n    }\n\n    public void setVoiceInputEnabled(boolean enabled) {\n        mPrefs.edit().putBoolean(VOICE_INPUT_ENABLED, enabled).apply();\n    }\n\n    public void setCyclicNavigationEnabled(boolean enabled) {
         mPrefs.edit()
                 .putBoolean(CYCLIC_NAVIGATION_ENABLED, enabled)
                 .apply();
