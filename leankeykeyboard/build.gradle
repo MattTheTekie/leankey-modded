@@ -28,7 +28,18 @@ android {
         testInstrumentationRunner "android.support.test.runner.AndroidJUnitRunner"
 
     }
-    // Release signing: reads keystore.properties (not in git). Without it, release builds are unsigned.
+    // A fixed project signing identity keeps every sideloaded update compatible.
+    // The key is checked in because this repository intentionally uses no GitHub secrets.
+    def stableKeystore = rootProject.file("release-signing/lean-key-compact.jks")
+    signingConfigs {
+        stable {
+            storeFile stableKeystore
+            storePassword "leankey-compact-fixed"
+            keyAlias "leankeycompact"
+            keyPassword "leankey-compact-fixed"
+        }
+    }
+    // Release signing: optional local keystore support for manual builds.
     def ksFile = rootProject.file("keystore.properties")
     if (ksFile.exists()) {
         def ks = new Properties()
@@ -44,6 +55,9 @@ android {
     }
 
     buildTypes {
+        debug {
+            signingConfig signingConfigs.stable
+        }
         release {
             if (ksFile.exists()) {
                 signingConfig signingConfigs.release
