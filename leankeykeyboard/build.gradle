@@ -28,8 +28,8 @@ android {
         testInstrumentationRunner "android.support.test.runner.AndroidJUnitRunner"
 
     }
-    // A fixed project signing identity keeps every sideloaded update compatible.
-    // The key is checked in because this repository intentionally uses no GitHub secrets.
+    // A persistent project signing identity keeps sideloaded updates compatible.
+    // CI restores this keystore from the previous successful workflow artifact.
     def stableKeystore = rootProject.file("release-signing/lean-key-compact.jks")
     signingConfigs {
         stable {
