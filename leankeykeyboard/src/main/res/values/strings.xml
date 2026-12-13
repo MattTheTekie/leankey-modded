@@ -56,7 +56,11 @@
     <string name="kb_theme_desc">Keyboard Theme</string>
     <string name="change_theme">Change Theme</string>
     <string name="enable_suggestions">Enable suggestions</string>
-    <string name="enable_suggestions_desc">Enable suggestions row</string>\n    <string name="voice_input">Voice input</string>\n    <string name="voice_input_desc">Show or hide the microphone key</string>\n    <string name="test_keyboard">Test keyboard</string>\n    <string name="test_keyboard_desc">Open a text field to try typing and suggestions</string>
+    <string name="enable_suggestions_desc">Enable suggestions row</string>
+    <string name="voice_input">Voice input</string>
+    <string name="voice_input_desc">Show or hide the microphone key</string>
+    <string name="test_keyboard">Test keyboard</string>
+    <string name="test_keyboard_desc">Open a text field to try typing and suggestions</string>
     <string name="show_launcher_icon">Show icon</string>
     <string name="show_launcher_icon_desc">Show launcher icon</string>
     <string name="enable_cyclic_navigation">Cyclic navigation</string>
