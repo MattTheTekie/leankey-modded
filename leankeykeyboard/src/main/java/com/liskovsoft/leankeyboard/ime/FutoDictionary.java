@@ -2,8 +2,6 @@ package com.liskovsoft.leankeyboard.ime;
 
 import android.content.Context;
 import android.util.Log;
-import android.os.Handler;
-import android.os.Looper;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
@@ -14,8 +12,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.NavigableMap;
 import java.util.TreeMap;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
 /**
  * Small read-only reader for the bundled English frequency wordlist.
@@ -26,7 +22,6 @@ final class FutoDictionary {
     private static final String TAG = "FutoDictionary";
     private static final String ASSET = "dictionaries/en_50k.txt";
     private final Context context;
-    private final ExecutorService loader = Executors.newSingleThreadExecutor();
     private volatile NavigableMap<String, Integer> words = new TreeMap<>();
     private volatile boolean loaded;
     private final Runnable onLoaded;
@@ -34,7 +29,7 @@ final class FutoDictionary {
     FutoDictionary(Context context, Runnable onLoaded) {
         this.context = context.getApplicationContext();
         this.onLoaded = onLoaded;
-        loader.execute(this::load);
+        load();
     }
 
     boolean isLoaded() {
@@ -66,12 +61,10 @@ final class FutoDictionary {
             words = parsed;
             loaded = true;
             Log.i(TAG, "Loaded " + parsed.size() + " English frequency words");
-            if (onLoaded != null) new Handler(Looper.getMainLooper()).post(onLoaded);
+            if (onLoaded != null) onLoaded.run();
         } catch (Exception e) {
             Log.w(TAG, "English wordlist unavailable; dictionary suggestions disabled", e);
             loaded = false;
-        } finally {
-            loader.shutdown();
         }
     }
 
