@@ -33,7 +33,6 @@ public class LeanbackSuggestionsFactory {
     public void clearSuggestions() {
         mSuggestions.clear();
         mSuggestions.add(null);
-        mCurrentWord = "";
     }
 
     public String getCurrentWord() {
@@ -81,6 +80,7 @@ public class LeanbackSuggestionsFactory {
 
     /** Updates the suggestion row from the text immediately before the cursor. */
     public void updateTypedWord(CharSequence beforeCursor) {
+        mCurrentWord = "";
         if (mMode != MODE_DEFAULT || mCompletions != null) return;
         clearSuggestions();
         if (TextUtils.isEmpty(beforeCursor)) return;
@@ -101,6 +101,8 @@ public class LeanbackSuggestionsFactory {
 
     public void onStartInput(EditorInfo info) {
         mCompletions = null;
+        mCurrentWord = "";
+        clearSuggestions();
         mMode = MODE_DEFAULT;
         if ((info.inputType & InputType.TYPE_TEXT_FLAG_AUTO_COMPLETE) != 0) {
             mMode = MODE_AUTO_COMPLETE;
