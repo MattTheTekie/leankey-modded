@@ -23,7 +23,9 @@ public class KbSettingsFragment extends BaseSettingsFragment {
 
         addNextAction(R.string.change_layout, () -> startGuidedFragment(new KbLayoutFragment()));
 
-        addNextAction(R.string.change_theme, () -> startGuidedFragment(new KbThemeFragment()));\n\n        addNextAction(R.string.test_keyboard, () -> startActivity(new Intent(getActivity(), com.liskovsoft.leankeyboard.activity.KeyboardTestActivity.class)));
+        addNextAction(R.string.change_theme, () -> startGuidedFragment(new KbThemeFragment()));
+
+        addNextAction(R.string.test_keyboard, () -> startActivity(new Intent(getActivity(), com.liskovsoft.leankeyboard.activity.KeyboardTestActivity.class)));
 
         addNextAction(R.string.misc, () -> startGuidedFragment(new MiscFragment()));
 
