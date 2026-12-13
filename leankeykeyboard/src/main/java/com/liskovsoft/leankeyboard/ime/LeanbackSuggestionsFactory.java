@@ -23,10 +23,10 @@ public class LeanbackSuggestionsFactory {
     private CompletionInfo[] mCompletions;
     private String mCurrentWord = "";
 
-    public LeanbackSuggestionsFactory(InputMethodService context, int numSuggestions) {
+    public LeanbackSuggestionsFactory(InputMethodService context, int numSuggestions, Runnable onDictionaryLoaded) {
         mContext = context;
         mNumSuggestions = numSuggestions;
-        mFutoDictionary = new FutoDictionary(context);
+        mFutoDictionary = new FutoDictionary(context, onDictionaryLoaded);
         clearSuggestions();
     }
 
