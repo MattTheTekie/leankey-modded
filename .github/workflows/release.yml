@@ -1,7 +1,6 @@
-name: Build and publish APK
+name: Build and publish one signed APK
 
 on:
-  # Publish a fresh APK release automatically after every push to main.
   push:
     branches:
       - main
@@ -9,6 +8,7 @@ on:
 
 permissions:
   contents: write
+  actions: read
 
 concurrency:
   group: release-main
@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   build:
-    name: Build compact release APK
+    name: Build signed Compact APK
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
@@ -31,6 +31,28 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      - name: Restore persistent signing key (no secrets required)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p release-signing
+          PREVIOUS_RUN="$(gh run list --workflow release.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')"
+          if [ -n "$PREVIOUS_RUN" ] && gh run download "$PREVIOUS_RUN" --name signing-keystore --dir release-signing; then
+            echo "Restored the signing key from the previous successful workflow."
+          else
+            echo "No previous signing artifact found; creating the initial signing key."
+            keytool -genkeypair -v \
+              -keystore release-signing/lean-key-compact.jks \
+              -storetype JKS \
+              -storepass leankey-compact-fixed \
+              -keypass leankey-compact-fixed \
+              -alias leankeycompact \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=LeanKey Compact, OU=Android, O=LeanKey Modded, C=US"
+          fi
+          keytool -list -keystore release-signing/lean-key-compact.jks \
+            -storepass leankey-compact-fixed -alias leankeycompact
+
       - name: Fetch official FUTO English dictionary
         run: |
           mkdir -p leankeykeyboard/src/compact/assets/dictionaries
@@ -39,17 +61,29 @@ jobs:
             --output leankeykeyboard/src/compact/assets/dictionaries/en_US_wordlist.combined.gz
           gzip -t leankeykeyboard/src/compact/assets/dictionaries/en_US_wordlist.combined.gz
 
-      - name: Build compact debug and release APKs
-        run: ./gradlew --no-daemon assembleCompactDebug assembleCompactRelease
+      - name: Build the single signed APK
+        run: ./gradlew --no-daemon assembleCompactDebug
 
-      - name: Create GitHub Release and upload APK
+      - name: Verify APK signature
+        run: |
+          APK="leankeykeyboard/build/outputs/apk/compact/debug/LeanKeyCompact_v6.1.35_compact_d.apk"
+          test -s "$APK"
+          apksigner verify --verbose "$APK"
+
+      - name: Preserve signing key for the next update
+        uses: actions/upload-artifact@v4
+        with:
+          name: signing-keystore
+          path: release-signing/lean-key-compact.jks
+          retention-days: 90
+          if-no-files-found: error
+
+      - name: Create release with exactly one APK
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
           name: LeanKey Compact build ${{ github.run_number }}
           target_commitish: ${{ github.sha }}
           generate_release_notes: true
-          files: |
-            leankeykeyboard/build/outputs/apk/compact/release/*.apk
-            leankeykeyboard/build/outputs/apk/compact/debug/*.apk
+          files: leankeykeyboard/build/outputs/apk/compact/debug/LeanKeyCompact_v6.1.35_compact_d.apk
           fail_on_unmatched_files: true
