@@ -21,6 +21,7 @@ public class LeanbackSuggestionsFactory {
     private final FutoDictionary mFutoDictionary;
     private int mMode;
     private CompletionInfo[] mCompletions;
+    private String mCurrentWord = "";
 
     public LeanbackSuggestionsFactory(InputMethodService context, int numSuggestions) {
         mContext = context;
@@ -32,6 +33,15 @@ public class LeanbackSuggestionsFactory {
     public void clearSuggestions() {
         mSuggestions.clear();
         mSuggestions.add(null);
+        mCurrentWord = "";
+    }
+
+    public String getCurrentWord() {
+        return mCurrentWord;
+    }
+
+    public String getAutoCorrection() {
+        return mFutoDictionary.correction(mCurrentWord);
     }
 
     public void createSuggestions() {
@@ -83,6 +93,7 @@ public class LeanbackSuggestionsFactory {
         }
         if (start == text.length()) return;
         String word = text.substring(start);
+        mCurrentWord = word;
         if (word.length() < 2) return;
         List<String> suggestions = mFutoDictionary.suggest(word, mNumSuggestions - 1);
         mSuggestions.addAll(suggestions);
