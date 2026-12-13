@@ -18,10 +18,9 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * Small read-only reader for FUTO's published combined-format wordlist.
- * The release workflow places the official en_US_wordlist.combined.gz in the
- * compact flavor assets. It is loaded once into memory; no network access is
- * needed while the keyboard is running.
+ * Small read-only reader for the bundled English frequency wordlist.
+ * The Compact build downloads a plain-text English frequency list into assets.
+ * It is loaded once into memory; no network access is needed while typing.
  */
 final class FutoDictionary {
     private static final String TAG = "FutoDictionary";
@@ -66,10 +65,10 @@ final class FutoDictionary {
             }
             words = parsed;
             loaded = true;
-            Log.i(TAG, "Loaded " + parsed.size() + " FUTO English words");
+            Log.i(TAG, "Loaded " + parsed.size() + " English frequency words");
             if (onLoaded != null) new Handler(Looper.getMainLooper()).post(onLoaded);
         } catch (Exception e) {
-            Log.w(TAG, "FUTO wordlist unavailable; dictionary suggestions disabled", e);
+            Log.w(TAG, "English wordlist unavailable; dictionary suggestions disabled", e);
             loaded = false;
         } finally {
             loader.shutdown();
