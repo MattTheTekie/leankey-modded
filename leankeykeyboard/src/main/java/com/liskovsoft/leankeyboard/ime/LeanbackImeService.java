@@ -62,8 +62,8 @@ public class LeanbackImeService extends KeyMapperImeService {
 
     @Override
     public void onCreate() {
-        setupDensity();
         super.onCreate();
+        setupDensity();
 
         Log.d(TAG, "onCreate");
 
