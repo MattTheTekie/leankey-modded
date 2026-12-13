@@ -105,6 +105,14 @@ public class LeanbackImeService extends KeyMapperImeService {
             switch (type) {
                 case InputListener.ENTRY_TYPE_STRING:
                     clearSuggestionsDelayed();
+                    if (" ".contentEquals(text)) {
+                        String correction = mSuggestionsFactory.getAutoCorrection();
+                        String currentWord = mSuggestionsFactory.getCurrentWord();
+                        if (correction != null && currentWord.length() > 0) {
+                            connection.deleteSurroundingText(currentWord.length(), 0);
+                            connection.commitText(correction, 1);
+                        }
+                    }
                     if (mEnterSpaceBeforeCommitting && mKeyboardController.enableAutoEnterSpace()) {
                         if (LeanbackUtils.isAlphabet(keyCode)) {
                             connection.commitText(" ", 1);
@@ -146,7 +154,12 @@ public class LeanbackImeService extends KeyMapperImeService {
                     }
 
                     if (!mSuggestionsFactory.shouldSuggestionsAmend()) {
-                        connection.deleteSurroundingText(LeanbackUtils.getCharLengthBeforeCursor(connection), LeanbackUtils.getCharLengthAfterCursor(connection));
+                        String typedWord = mSuggestionsFactory.getCurrentWord();
+                        if (typedWord.length() > 0) {
+                            connection.deleteSurroundingText(typedWord.length(), 0);
+                        } else {
+                            connection.deleteSurroundingText(LeanbackUtils.getCharLengthBeforeCursor(connection), LeanbackUtils.getCharLengthAfterCursor(connection));
+                        }
                     } else {
                         int location = LeanbackUtils.getAmpersandLocation(connection);
                         connection.setSelection(location, location);
