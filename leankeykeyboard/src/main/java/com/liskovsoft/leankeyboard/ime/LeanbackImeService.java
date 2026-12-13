@@ -66,6 +66,8 @@ public class LeanbackImeService extends KeyMapperImeService {
         Log.d(TAG, "onCreate");
 
         initSettings();
+        // Load the local word database during IME service startup, before the first keyboard is shown.
+        mSuggestionsFactory = new LeanbackSuggestionsFactory(this, MAX_SUGGESTIONS, this::refreshFutoSuggestions);
     }
 
     private void initSettings() {
@@ -394,7 +396,9 @@ public class LeanbackImeService extends KeyMapperImeService {
         mKeyboardController = new LeanbackKeyboardController(this, mInputListener);
         mKeyboardController.setHideWhenPhysicalKeyboardUsed(!mForceShowKbd);
         mEnterSpaceBeforeCommitting = false;
-        mSuggestionsFactory = new LeanbackSuggestionsFactory(this, MAX_SUGGESTIONS, this::refreshFutoSuggestions);
+        if (mSuggestionsFactory == null) {
+            mSuggestionsFactory = new LeanbackSuggestionsFactory(this, MAX_SUGGESTIONS, this::refreshFutoSuggestions);
+        }
     }
 
     @Override
