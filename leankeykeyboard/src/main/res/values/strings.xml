@@ -23,7 +23,7 @@
     <string name="keyboardview_keycode_caps">Caps Lock</string>
     <string name="keyboardview_keycode_left">Left</string>
     <string name="keyboardview_keycode_right">Right</string>
-    <string name="keyboardview_keycode_voice">Voice Input</string>
+    <string name="keyboardview_keycode_voice">Voice input</string>
     <string name="keyboard_headset_required_to_hear_password">Plug in a headset to hear password keys spoken.</string>
     <string name="keyboard_password_character_no_headset">Dot.</string>
     <string name="language_dialog_title">Select additional layouts</string>
@@ -44,8 +44,8 @@
     <string name="misc_desc">Misc Settings</string>
     <string name="keep_on_screen">Keep on Screen</string>
     <string name="keyboardview_keycode_clipboard">Clipboard</string>
-    <string name="increase_kbd_size">Enlarge keyboard</string>
-    <string name="increase_kbd_size_desc">Increase keyboard size</string>
+    <string name="increase_kbd_size">Normal keyboard size</string>
+    <string name="increase_kbd_size_desc">Turn off for compact keys; turn on for keys enlarged to 130%.</string>
     <string name="kbd_activation_error2">Error occurred. Try to activate %s with commands below.\n\n%s\n\n%s</string>
     <string name="about_donate">Donate</string>
     <string name="about_web_site">Web Site</string>
@@ -59,7 +59,7 @@
     <string name="enable_suggestions_desc">Enable suggestions row</string>
     <string name="show_launcher_icon">Show icon</string>
     <string name="show_launcher_icon_desc">Show launcher icon</string>
-    <string name="enable_cyclic_navigation">Сyclic navigation</string>
-    <string name="enable_cyclic_navigation_desc">Сyclic navigation through keyboard</string>
+    <string name="enable_cyclic_navigation">Cyclic navigation</string>
+    <string name="enable_cyclic_navigation_desc">Cyclic navigation through keyboard</string>
     <string name="keyboardview_keycode_action">Enter</string>
 </resources>
