@@ -31,6 +31,14 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      - name: Fetch official FUTO English dictionary
+        run: |
+          mkdir -p leankeykeyboard/src/compact/assets/dictionaries
+          curl --fail --location --retry 3 \
+            https://raw.githubusercontent.com/futo-org/android-keyboard/master/dictionaries/en_US_wordlist.combined.gz \
+            --output leankeykeyboard/src/compact/assets/dictionaries/en_US_wordlist.combined.gz
+          gzip -t leankeykeyboard/src/compact/assets/dictionaries/en_US_wordlist.combined.gz
+
       - name: Build compact release
         run: ./gradlew --no-daemon assembleCompactRelease
 
