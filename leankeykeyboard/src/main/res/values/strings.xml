@@ -44,8 +44,8 @@
     <string name="misc_desc">Misc Settings</string>
     <string name="keep_on_screen">Keep on Screen</string>
     <string name="keyboardview_keycode_clipboard">Clipboard</string>
-    <string name="increase_kbd_size">Normal keyboard size</string>
-    <string name="increase_kbd_size_desc">Turn off for compact keys; turn on for keys enlarged to 130%.</string>
+    <string name="increase_kbd_size">Enlarge keyboard</string>
+    <string name="increase_kbd_size_desc">Use larger keys (130% size).</string>
     <string name="kbd_activation_error2">Error occurred. Try to activate %s with commands below.\n\n%s\n\n%s</string>
     <string name="about_donate">Donate</string>
     <string name="about_web_site">Web Site</string>
@@ -56,7 +56,7 @@
     <string name="kb_theme_desc">Keyboard Theme</string>
     <string name="change_theme">Change Theme</string>
     <string name="enable_suggestions">Enable suggestions</string>
-    <string name="enable_suggestions_desc">Enable suggestions row</string>
+    <string name="enable_suggestions_desc">Enable suggestions row</string>\n    <string name="voice_input">Voice input</string>\n    <string name="voice_input_desc">Show or hide the microphone key</string>\n    <string name="test_keyboard">Test keyboard</string>\n    <string name="test_keyboard_desc">Open a text field to try typing and suggestions</string>
     <string name="show_launcher_icon">Show icon</string>
     <string name="show_launcher_icon_desc">Show launcher icon</string>
     <string name="enable_cyclic_navigation">Cyclic navigation</string>
