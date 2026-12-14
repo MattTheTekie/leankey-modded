@@ -1,5 +1,8 @@
-# LeanKey Compact
-implements FUTO suggestions, voice input, and normal, small, enlarged sizes. 
+# LeanKey Modded
+A fork of LeanKey Compact that implements English language FUTO keyboard dictionary suggestions, voice input support, alongside normal, small, enlarged keyboard sizes.
+
+Here is the original README
+
 A small, Gboard-inspired keyboard for Android TV and Google TV. It's a fork of [LeanKeyboard](https://github.com/yuliskov/LeanKeyboard) by Yurii L.
 
 ![LeanKey Compact with the Keychron theme](img/compact/hero.png)
